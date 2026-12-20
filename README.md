@@ -6,6 +6,13 @@
 
 版本 `3.2`（`versionCode` 6）· 包名 `com.daycheck.app` · Kotlin 2.0.21 · AGP 8.6.1 · `compileSdk 34` / `targetSdk 34` / `minSdk 26`
 
+## 下载
+
+点右侧 **[Releases](https://github.com/WJH-23108/Day-Check/releases/latest)**，下载
+`daycheck-*-release.apk` 直接安装（Android 8.0 及以上）。
+
+> 升级前如果桌面上已放旧组件，先删掉再重新添加。打卡数据不受影响。
+
 ---
 
 ## 1. 它是什么
