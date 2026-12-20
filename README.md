@@ -52,6 +52,24 @@ ASCII 路径——本机工程在中文目录下，这样能绕开 Gradle 测试
 
 `.github/workflows/ci.yml` 每次推送都会在干净机器上编译并跑全部单元测试。
 
+### 发版
+
+```bash
+# 1) 打 tag（本机）
+git tag -a v3.3 -m "今儿打了吗 DayCheck 3.3"
+
+# 2) 推 tag —— 逐个推，不要用 git push --tags
+node scripts/push-tags.mjs
+
+# 3) 建 Release 并上传 APK
+GITHUB_TOKEN=ghp_xxx node scripts/new-release.mjs \
+  v3.3 release/daycheck-v3.3-release.apk release/notes/v3.3.md
+```
+
+`push-tags.mjs` 会**一个一个推**、每个之间停 2 秒（`--delay` 可调）。
+一次 `git push --tags` 会在同一瞬间给远端发 N 个 ref 更新，容易撞上 GitHub 的并发写限制，
+表现为报错或部分 tag 没上去；逐个推每步独立，失败了重跑脚本只会补没上去的那些。
+
 ## 3. 桌面组件
 
 两个**独立**组件，在桌面选择器里名字不同：
