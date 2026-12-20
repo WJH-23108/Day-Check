@@ -1,0 +1,10 @@
+## 复制成 local.properties 再填自己的值。这个示例文件可以进版本库。
+##
+## local.properties 本身**不进版本库**：它含签名口令。
+
+## 本机 Android SDK 位置
+sdk.dir=D\:\\Desktop\\APK\\tools\\android-sdk
+
+## release 签名（口令不要提交真值）
+keystore.password=你的口令
+keystore.alias=你的别名

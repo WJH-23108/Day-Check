@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  2×1 组件（横向长条）。
+
+  尺寸按桌面「格子」换算：n 格 = 70×n − 30 dp。
+    2 格宽 → 110dp，1 格高 → 40dp
+
+  resizeMode=none：只做 2×1 一种形态，不被拉大拉小。
+  previewImage 让桌面选择器里能看到真实样子（不是一块空白）。
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.daycheck.app.widget.WidgetConfigActivity"
+    android:description="@string/widget_2x1_label"
+    android:initialLayout="@layout/widget_2x1"
+    android:minHeight="40dp"
+    android:minWidth="110dp"
+    android:previewLayout="@layout/widget_2x1"
+    android:resizeMode="none"
+    android:targetCellHeight="1"
+    android:targetCellWidth="2"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

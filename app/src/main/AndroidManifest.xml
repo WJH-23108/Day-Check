@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      只多要一个权限：开机后重新安排「换天」的闹钟。
+      没有网络权限，没有存储权限，数据只在本机。
+    -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:name=".DayCheckApp"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.DayCheck">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.DayCheck">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- ===== 2×1 桌面组件 ===== -->
+        <!--
+          组件外观设置页。
+          android:configure 指到它之后：第一次拖组件到桌面会弹出配置；
+          以后在桌面长按组件 →「编辑」也会回到这里。
+        -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:exported="true"
+            android:label="@string/widget_config_label"
+            android:theme="@style/Theme.DayCheck">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <receiver
+            android:name=".widget.CheckInWidget2x1Provider"
+            android:exported="true"
+            android:label="@string/widget_2x1_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.daycheck.app.action.TOGGLE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/checkin_widget_2x1" />
+        </receiver>
+
+        <!-- ===== 2×2 桌面组件 ===== -->
+        <receiver
+            android:name=".widget.CheckInWidget2x2Provider"
+            android:exported="true"
+            android:label="@string/widget_2x2_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.daycheck.app.action.TOGGLE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/checkin_widget_2x2" />
+        </receiver>
+
+        <!--
+          点圆圈时收到的广播。
+          exported="true" 是必须的：点击虽然由我们自己的 PendingIntent 发出，
+          但实际发送动作发生在桌面进程，不同 ROM 对「非导出接收器 + 桌面代发」
+          的处理不一致，有的会直接丢掉。这里放开，但只认我们自己的 action，
+          并且只做「切换主事件」这一件无害的事。
+        -->
+        <receiver
+            android:name=".widget.ToggleCheckInReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.daycheck.app.action.TOGGLE" />
+                <action android:name="com.daycheck.app.action.TOGGLE_CHECK" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 跨天 / 开机 / 改时间时重画组件 -->
+        <receiver
+            android:name=".widget.WidgetRefreshReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.daycheck.app.action.ROLLOVER" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

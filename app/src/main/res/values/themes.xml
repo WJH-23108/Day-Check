@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      只负责「冷启动那一瞬间」的窗口底色，避免白屏/黑屏闪一下。
+      具体的配色在 Compose 里，不放到这里。
+    -->
+    <style name="Theme.DayCheck" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>

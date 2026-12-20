@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">今儿打了吗</string>
+
+    <!-- 两个组件在桌面选择器里要能分清，所以名字带尺寸 -->
+    <string name="widget_2x1_label">今儿打了吗 · 2×1</string>
+    <string name="widget_2x2_label">今儿打了吗 · 2×2</string>
+
+    <string name="widget_check">打卡</string>
+    <string name="widget_config_label">组件外观</string>
+</resources>

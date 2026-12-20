@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  组件背景。
+  颜色和透明度在渲染时用 setInt(root, "setBackgroundColor", argb) 覆盖，
+  所以这里只需要给出圆角形状（颜色随便给个白色，会被替换掉）。
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="20dp" />
+    <solid android:color="#FFFFFFFF" />
+</shape>

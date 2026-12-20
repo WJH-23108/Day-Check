@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  2×1 组件的布局。
+
+  用标准 RemoteViews（不是 Glance），因为点击必须挂在 RemoteViews 的
+  setOnClickPendingIntent 上 —— 那是系统保证一定能触发的路径。
+  Glance 会在中间插一层自己的会话/WorkManager 调度，那层在某些桌面/ROM 上
+  会静默失败，现象就是「点圆圈没反应」。
+
+  背景用一张 ImageView 承载圆角位图：
+  颜色和透明度在渲染时画进位图，这样「圆角 + 自定义色 + 半透明」能同时成立。
+  直接用 setBackgroundColor 会把圆角形状覆盖成直角。
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/plate"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:contentDescription="@null" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
+
+        <!-- 左：点这里打卡 -->
+        <ImageView
+            android:id="@+id/circle"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:scaleType="fitCenter"
+            android:contentDescription="@string/widget_check" />
+
+        <!-- 右：点这里进主页面 -->
+        <LinearLayout
+            android:id="@+id/open_area"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingStart="10dp">
+
+            <TextView
+                android:id="@+id/name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/streak"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textStyle="bold"
+                android:textSize="15sp"
+                android:paddingTop="1dp" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
