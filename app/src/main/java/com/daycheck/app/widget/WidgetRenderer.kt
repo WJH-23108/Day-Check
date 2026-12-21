@@ -64,6 +64,17 @@ object WidgetRenderer {
         val days = store.checkedDays(habit.id)
         val checked = store.checkedAt(habit.id, today) != null
         val streak = DayKeys.streak(days, today)
+        // 组件上显示哪一种「连续」：连续打卡还是连续未打卡（设置里可选）
+        val streakDisplay = prefs.streakDisplay()
+        val streakText = when (streakDisplay) {
+            com.daycheck.app.data.StreakDisplay.CHECKIN -> "连续 $streak 天"
+            com.daycheck.app.data.StreakDisplay.MISSED -> {
+                // 没有创建日就退到今天（不会往回数到盘古开天）
+                val since = habit.addedDayKey.ifBlank { today }
+                val missed = DayKeys.missedStreak(days, today, since)
+                "未打卡 $missed 天"
+            }
+        }
 
         // ---- 圆圈：未打卡是描边，已打卡是实心 + 勾 ----
         val circleDp = if (wide) 44 else 52
@@ -83,7 +94,7 @@ object WidgetRenderer {
         val secondary = blend(onPlate, plateColor, 0.34f)
         rv.setTextViewText(R.id.name, habit.name)
         rv.setTextColor(R.id.name, secondary)
-        rv.setTextViewText(R.id.streak, "$streak 天")
+        rv.setTextViewText(R.id.streak, streakText)
         rv.setTextColor(R.id.streak, habit.colorArgb)
 
         // ---- 2×2 才有的最近 7 天圆点 ----

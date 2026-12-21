@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.daycheck.app.data.StreakDisplay
 
 /**
  * 组件外观面板：透明度 + 背景色 + 文字色。
@@ -40,9 +41,11 @@ fun WidgetAppearancePanel(
     plateColor: Int,
     alphaPercent: Int,
     textColor: Int,
+    streakDisplay: StreakDisplay,
     onPlateColor: (Int) -> Unit,
     onAlpha: (Int) -> Unit,
     onTextColor: (Int) -> Unit,
+    onStreakDisplay: (StreakDisplay) -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -52,7 +55,7 @@ fun WidgetAppearancePanel(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "桌面组件外观",
+                text = "桌面组件设置",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -65,6 +68,36 @@ fun WidgetAppearancePanel(
             )
 
             Spacer(Modifier.height(14.dp))
+
+            // ---- 天数的口径：连续打卡 / 连续未打卡 ----
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "显示天数",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.width(56.dp),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StreakChip(
+                        label = "连续打卡",
+                        selected = streakDisplay == StreakDisplay.CHECKIN,
+                        onClick = { onStreakDisplay(StreakDisplay.CHECKIN) },
+                    )
+                    StreakChip(
+                        label = "连续未打卡",
+                        selected = streakDisplay == StreakDisplay.MISSED,
+                        onClick = { onStreakDisplay(StreakDisplay.MISSED) },
+                    )
+                }
+            }
+            Text(
+                text = "「连续未打卡」从昨天往前数，今天还没打不算断；今天打了卡就归零。",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                modifier = Modifier.padding(top = 4.dp),
+            )
+
+            Spacer(Modifier.height(12.dp))
 
             // ---- 透明度 ----
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -112,6 +145,27 @@ fun WidgetAppearancePanel(
                 onPick = onTextColor,
             )
         }
+    }
+}
+
+@Composable
+private fun StreakChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .background(
+                if (selected) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.surfaceVariant,
+                RoundedCornerShape(10.dp),
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 7.dp),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (selected) MaterialTheme.colorScheme.onPrimary
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

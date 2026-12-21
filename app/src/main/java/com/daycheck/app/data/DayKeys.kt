@@ -70,4 +70,26 @@ object DayKeys {
         }
         return count
     }
+
+    /**
+     * 连续未打卡天数：从昨天往前数，数到最近一次打卡（或事件创建那天）为止。
+     *
+     * 规则：
+     *   · 今天已经打了卡 → 0（断签清零）
+     *   · 今天还没打 → 今天不算（今天还没过完），从昨天往前数
+     *   · 只数到 [sinceDayKey]（事件创建日）为止 —— 否则新建的事件会从盘古开天算起
+     *
+     * 和 [streak] 正好互补：任意时刻这两者最多只有一个大于 0，
+     * 所以组件上二选一显示就够了，不用同时摆两个数字。
+     */
+    fun missedStreak(checkedDays: Set<String>, todayKey: String, sinceDayKey: String): Int {
+        if (todayKey in checkedDays) return 0
+        var day = previous(todayKey)
+        var count = 0
+        while (day >= sinceDayKey && day !in checkedDays) {
+            count++
+            day = previous(day)
+        }
+        return count
+    }
 }

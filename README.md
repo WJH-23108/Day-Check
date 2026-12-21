@@ -4,7 +4,7 @@
 
 纯本地、无网络请求、无账号、无埋点。
 
-版本 `3.2`（`versionCode` 6）· 包名 `com.daycheck.app` · Kotlin 2.0.21 · AGP 8.6.1 · `compileSdk 34` / `targetSdk 34` / `minSdk 26`
+版本 `3.3`（`versionCode` 7）· 包名 `com.daycheck.app` · Kotlin 2.0.21 · AGP 8.6.1 · `compileSdk 34` / `targetSdk 34` / `minSdk 26`
 
 ## 下载
 
@@ -82,7 +82,9 @@ GITHUB_TOKEN=ghp_xxx node scripts/new-release.mjs \
 > 桌面的格子换算规则是 `n 格 = 70×n − 30 dp`，所以 2 格宽要写 110dp 而不是 150dp。
 
 - 组件显示设置里指定的**主事件**；点左边圆圈打卡，点右边进 App
-- 长按组件 →「编辑」可以改透明度、背景色、文字色（也可以进 App：设置 → 桌面组件）
+- 长按组件 →「编辑」可以改透明度、背景色、文字色、显示哪种连续天数（也可以进 App：设置 → 桌面组件）
+- 连续天数可选**连续打卡**（默认）或**连续未打卡**：后者从昨天往前数，今天还没打不算断，今天打了卡就归零
+  —— 这两个数任意时刻最多只有一个大于 0，所以二选一显示就够了，不必同时摆两个数字
 
 **实现用的是标准 `AppWidgetProvider` + `RemoteViews.setOnClickPendingIntent`，没有用 Glance。**
 原因：Glance 的 `clickable` 要先打包成它自己的 action，运行时要经过一层 WorkManager
@@ -111,16 +113,16 @@ GITHUB_TOKEN=ghp_xxx node scripts/new-release.mjs \
 
 ## 6. 构建与测试
 
-**70 个单元测试**（`Robolectric` + `@GraphicsMode(NATIVE)`），全部通过：
+**83 个单元测试**（`Robolectric` + `@GraphicsMode(NATIVE)`），全部通过：
 
 | 测试 | 覆盖 |
 |---|---|
-| `DayKeysTest` (11) | 换天边界、自定义换天小时、跨月连续天数 |
+| `DayKeysTest` (18) | 换天边界、自定义换天小时、跨月连续天数、连续未打卡 |
 | `HabitStoreTest` (19) | 多事件 CRUD、自动配色、导出入往返、旧数据迁移 |
 | `StatsTest` (17) | 打叉规则、完成率口径、最高/当前连续、年视图 |
 | `CalendarStyleTest` (10) | 饱和度提升、格子五种样式的判定 |
 | `WidgetArtTest` (3) | 圆圈与勾的像素级验证 |
-| `WidgetClickTest` (10) | RemoteViews 渲染后 View 上确实挂了点击 |
+| `WidgetClickTest` (16) | RemoteViews 渲染后 View 上确实挂了点击；连续天数两种显示模式 |
 
 > 没有真机也能验到这一层：把组件渲染成 RemoteViews 再 apply 成真实 View 树，
 > 然后断言 `View.hasOnClickListeners()`。这是「点击失效」那类问题唯一可靠的回归护栏。

@@ -100,4 +100,59 @@ class DayKeysTest {
         )
         assertEquals(5, DayKeys.streak(days, "2027-01-02"))
     }
+
+    /* ---------- 连续未打卡 ---------- */
+
+    @Test
+    fun `今天打了卡 未打卡就是零`() {
+        val days = setOf("2026-12-21")
+        assertEquals(0, DayKeys.missedStreak(days, "2026-12-21", "2026-12-01"))
+    }
+
+    @Test
+    fun `昨天打了卡 今天还没打不算断`() {
+        val days = setOf("2026-12-20", "2026-12-19")
+        assertEquals(0, DayKeys.missedStreak(days, "2026-12-21", "2026-12-01"))
+    }
+
+    @Test
+    fun `昨天也没打 未打卡从昨天开始数`() {
+        val days = setOf("2026-12-18") // 18 号打了，19/20 没打
+        assertEquals(2, DayKeys.missedStreak(days, "2026-12-21", "2026-12-01"))
+    }
+
+    @Test
+    fun `没打过卡就从创建日数起`() {
+        val days = emptySet<String>()
+        // 12-18 创建，今天 12-21 → 18、19、20 三天
+        assertEquals(3, DayKeys.missedStreak(days, "2026-12-21", "2026-12-18"))
+    }
+
+    @Test
+    fun `今天创建的事件还没机会漏`() {
+        assertEquals(0, DayKeys.missedStreak(emptySet(), "2026-12-21", "2026-12-21"))
+    }
+
+    @Test
+    fun `连续未打卡能跨月`() {
+        // 12-30 打了卡，之后 31、1-1、1-2 都没打
+        val days = setOf("2026-12-30")
+        assertEquals(3, DayKeys.missedStreak(days, "2027-01-03", "2026-12-01"))
+    }
+
+    @Test
+    fun `连续打卡和连续未打卡不会同时大于零`() {
+        val cases = listOf(
+            setOf("2026-12-21"),
+            setOf("2026-12-20"),
+            setOf("2026-12-18"),
+            emptySet(),
+            setOf("2026-12-21", "2026-12-20", "2026-12-19"),
+        )
+        cases.forEach { days ->
+            val s = DayKeys.streak(days, "2026-12-21")
+            val m = DayKeys.missedStreak(days, "2026-12-21", "2026-12-01")
+            assertTrue("最多只有一个大于 0：streak=$s missed=$m days=$days", !(s > 0 && m > 0))
+        }
+    }
 }

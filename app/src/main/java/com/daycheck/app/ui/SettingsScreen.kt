@@ -74,6 +74,8 @@ fun SettingsScreen(
     onPlateColor: (Int) -> Unit,
     onPlateAlpha: (Int) -> Unit,
     onTextColor: (Int) -> Unit,
+    streakDisplay: com.daycheck.app.data.StreakDisplay,
+    onStreakDisplay: (com.daycheck.app.data.StreakDisplay) -> Unit,
 ) {
     var resetPickerOpen by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<Habit?>(null) }
@@ -185,9 +187,11 @@ fun SettingsScreen(
                     plateColor = plateColor,
                     alphaPercent = plateAlpha,
                     textColor = textColor,
+                    streakDisplay = streakDisplay,
                     onPlateColor = onPlateColor,
                     onAlpha = onPlateAlpha,
                     onTextColor = onTextColor,
+                    onStreakDisplay = onStreakDisplay,
                 )
             }
 

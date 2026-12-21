@@ -11,7 +11,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.daycheck.app.R
 import com.daycheck.app.data.DayKeys
 import com.daycheck.app.data.HabitStore
+import com.daycheck.app.data.StreakDisplay
 import com.daycheck.app.data.WidgetPrefs
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -170,5 +172,74 @@ class WidgetClickTest {
 
         // RGB 不能变
         assertTrue((full and 0xFFFFFF) == (zero and 0xFFFFFF))
+    }
+
+    /* ------------------ 「连续天数」显示哪一种 ------------------ */
+
+    /** 把事件的创建日往前挪，测试「连续未打卡」时有得数。 */
+    private fun setAddedDay(day: String) {
+        val arr = org.json.JSONArray()
+        store.habits().forEach { h ->
+            arr.put(
+                org.json.JSONObject()
+                    .put("id", h.id).put("name", h.name)
+                    .put("color", h.colorArgb).put("order", h.order)
+                    .put("added", day),
+            )
+        }
+        context.getSharedPreferences("checkin", Context.MODE_PRIVATE)
+            .edit().putString("habits", arr.toString()).commit()
+    }
+
+    private fun streakTextOf(wide: Boolean = true): String {
+        val view = apply(WidgetRenderer.render(context, wide))
+        return (byId(view, R.id.streak) as TextView).text.toString()
+    }
+
+    @Test
+    fun `默认显示连续打卡`() {
+        assertEquals(StreakDisplay.CHECKIN, WidgetPrefs(context).streakDisplay())
+        assertTrue("默认文案应该是连续打卡，实际：${streakTextOf()}", streakTextOf().startsWith("连续"))
+    }
+
+    @Test
+    fun `切成连续未打卡 文案跟着变`() {
+        WidgetPrefs(context).setStreakDisplay(StreakDisplay.MISSED)
+        val text = streakTextOf()
+        assertTrue("应该显示未打卡，实际：$text", text.startsWith("未打卡"))
+    }
+
+    @Test
+    fun `连续未打卡能算出天数`() {
+        val today = DayKeys.todayKey(store.settings().resetHour)
+        // 创建日挪到两天前，这几天都没打卡 → 未打卡 2 天
+        setAddedDay(DayKeys.plusDays(today, -2))
+        WidgetPrefs(context).setStreakDisplay(StreakDisplay.MISSED)
+
+        assertEquals("未打卡 2 天", streakTextOf())
+    }
+
+    @Test
+    fun `打了今天的卡 未打卡归零`() {
+        val today = DayKeys.todayKey(store.settings().resetHour)
+        setAddedDay(DayKeys.plusDays(today, -2))
+        store.toggle(store.habits().first().id, today)
+        WidgetPrefs(context).setStreakDisplay(StreakDisplay.MISSED)
+
+        assertTrue("打了卡未打卡应该归零：${streakTextOf()}", streakTextOf().contains("0"))
+    }
+
+    @Test
+    fun `切回连续打卡 文案恢复`() {
+        val prefs = WidgetPrefs(context)
+        prefs.setStreakDisplay(StreakDisplay.MISSED)
+        prefs.setStreakDisplay(StreakDisplay.CHECKIN)
+        assertTrue(streakTextOf().startsWith("连续"))
+    }
+
+    @Test
+    fun `2x2 也遵守显示模式`() {
+        WidgetPrefs(context).setStreakDisplay(StreakDisplay.MISSED)
+        assertTrue(streakTextOf(wide = false).startsWith("未打卡"))
     }
 }

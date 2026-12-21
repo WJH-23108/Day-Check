@@ -119,6 +119,7 @@ private fun AppRoot() {
     val plateColor = remember(version) { widgetPrefs.plateColorArgb() }
     val plateAlpha = remember(version) { widgetPrefs.plateAlpha() }
     val widgetTextColor = remember(version) { widgetPrefs.textColorArgb() }
+    val widgetStreakDisplay = remember(version) { widgetPrefs.streakDisplay() }
 
     val stats = remember(version, statsMonth, statsYear) {
         repository.loadStats(
@@ -279,6 +280,12 @@ private fun AppRoot() {
                     },
                     onTextColor = {
                         widgetPrefs.setTextColorArgb(it)
+                        version++
+                        refreshWidget(context, scope)
+                    },
+                    streakDisplay = widgetStreakDisplay,
+                    onStreakDisplay = {
+                        widgetPrefs.setStreakDisplay(it)
                         version++
                         refreshWidget(context, scope)
                     },

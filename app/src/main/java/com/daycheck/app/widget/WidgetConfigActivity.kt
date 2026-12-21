@@ -67,6 +67,7 @@ class WidgetConfigActivity : ComponentActivity() {
         var plateColor by remember { mutableStateOf(widgetPrefs.plateColorArgb()) }
         var alpha by remember { mutableStateOf(widgetPrefs.plateAlpha()) }
         var textColor by remember { mutableStateOf(widgetPrefs.textColorArgb()) }
+        var streakDisplay by remember { mutableStateOf(widgetPrefs.streakDisplay()) }
 
         DayCheckTheme(accentArgb = plateColor) {
             Scaffold(
@@ -80,7 +81,7 @@ class WidgetConfigActivity : ComponentActivity() {
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        text = "组件外观",
+                        text = "组件设置",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -94,9 +95,11 @@ class WidgetConfigActivity : ComponentActivity() {
                         plateColor = plateColor,
                         alphaPercent = alpha,
                         textColor = textColor,
+                        streakDisplay = streakDisplay,
                         onPlateColor = { plateColor = it },
                         onAlpha = { alpha = it },
                         onTextColor = { textColor = it },
+                        onStreakDisplay = { streakDisplay = it },
                     )
 
                     Spacer(Modifier.height(4.dp))
@@ -107,6 +110,7 @@ class WidgetConfigActivity : ComponentActivity() {
                             widgetPrefs.setPlateColorArgb(plateColor)
                             widgetPrefs.setPlateAlpha(alpha)
                             widgetPrefs.setTextColorArgb(textColor)
+                            widgetPrefs.setStreakDisplay(streakDisplay)
                             BaseWidgetProvider.refreshAll(this@WidgetConfigActivity)
 
                             val result = Intent().putExtra(

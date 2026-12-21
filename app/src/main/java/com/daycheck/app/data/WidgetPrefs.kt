@@ -2,6 +2,15 @@ package com.daycheck.app.data
 
 import android.content.Context
 
+/** 组件上那个「连续天数」要显示哪一种。 */
+enum class StreakDisplay {
+    /** 连续打卡（默认）。 */
+    CHECKIN,
+
+    /** 连续未打卡。 */
+    MISSED,
+}
+
 /**
  * 桌面组件自己的外观设置：底色、透明度、文字色。
  *
@@ -33,12 +42,21 @@ class WidgetPrefs(context: Context) {
 
     fun setDotsEmptyColor(color: Int) = prefs.edit().putInt(KEY_DOTS_EMPTY, color).commit()
 
+    /** 组件上显示「连续打卡」还是「连续未打卡」。默认后者不选。 */
+    fun streakDisplay(): StreakDisplay =
+        if (prefs.getInt(KEY_STREAK_MODE, 0) == 1) StreakDisplay.MISSED else StreakDisplay.CHECKIN
+
+    fun setStreakDisplay(mode: StreakDisplay) {
+        prefs.edit().putInt(KEY_STREAK_MODE, if (mode == StreakDisplay.MISSED) 1 else 0).commit()
+    }
+
     companion object {
         private const val PREFS_NAME = "widget_look"
         private const val KEY_PLATE_COLOR = "plate_color"
         private const val KEY_ALPHA = "plate_alpha"
         private const val KEY_TEXT_COLOR = "text_color"
         private const val KEY_DOTS_EMPTY = "dots_empty"
+        private const val KEY_STREAK_MODE = "streak_mode"
 
         /** 浅色模式下的默认底色：白。深色模式在渲染时按系统判断再兜底。 */
         const val DEFAULT_PLATE_COLOR = 0xFFFFFFFF.toInt()
